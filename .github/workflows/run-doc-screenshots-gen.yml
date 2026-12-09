@@ -2,6 +2,7 @@
 name: Run doc screenshots generator
 on:
   push:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
