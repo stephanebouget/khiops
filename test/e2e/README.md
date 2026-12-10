@@ -124,20 +124,29 @@ mvn test `
 
 The startup wait can be changed with `-Dkhiops.startup.wait.millis=15000`.
 
-## GitHub Actions and local checks
+## GitHub Actions and local Podman run
 
-The `e2e screenshots` workflow runs on a GitHub-hosted Ubuntu runner. It starts an X11 virtual
-desktop at 1920x1080 with Openbox and runs the GUI scenario through `xvfb-run`. Maven compiles the
-Java tests and the workflow builds Khiops before running the scenario. Screenshots and
-`modl-e2e.log` are uploaded as an artifact, including when the test fails.
+The GitHub Actions workflow runs on a GitHub-hosted Ubuntu runner. It starts an X11 virtual desktop
+at 1920x1080 with Openbox and runs the GUI scenario through `xvfb-run`. Maven compiles the Java
+tests and the workflow builds Khiops before running the scenario. Screenshots and `modl-e2e.log`
+are uploaded as an artifact, including when the test fails.
 
-On macOS, install and start Docker Desktop, then install `act` (for example, `brew install act`).
-The GUI job cannot run under `act`'s Docker-based environment; use a logged-in macOS desktop to
-run the same test locally:
+To run the same Linux GUI test locally on macOS, install Podman using an organization-approved
+method, then initialize and start its Linux machine once:
 
 ```sh
-cd test/e2e
-mvn test
+podman machine init
+podman machine start
 ```
 
-The local run requires the macOS permissions described above.
+From the repository root, run:
+
+```sh
+sh test/e2e/run-podman.sh
+```
+
+The script builds a local Podman image with the Linux build and GUI-test dependencies, builds
+`MODL` and the JARs inside the container, then runs the tests using Xvfb and Openbox. The repository
+is mounted into the container, so CMake build output and test screenshots remain in the checkout;
+Maven's dependency cache is kept in a Podman volume. Subsequent runs reuse the image, build output,
+and Maven cache. The test does not require Docker Desktop or a macOS GUI session.
