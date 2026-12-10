@@ -582,7 +582,6 @@ class ModlMainWindowTest
                 }
 
                 openMenu(context, menuTitle);
-                pressKey(context.robot, KeyEvent.VK_DOWN);
                 pressKey(context.robot, KeyEvent.VK_ENTER);
         }
 
