@@ -1,0 +1,26 @@
+---
+name: Test macOS GitHub Runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-runner:
+    name: Test macOS runner
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Display system information
+        run: |
+          echo "Runner started successfully!"
+          uname -a
+          sw_vers
+          echo "Architecture: $(uname -m)"
+          echo "CPU count: $(sysctl -n hw.ncpu)"
+          echo "Available disk space:"
+          df -h /
