@@ -2,6 +2,7 @@
 name: Test macOS GitHub Runner
 
 on:
+  push:
   workflow_dispatch:
 
 permissions:
