@@ -18,7 +18,11 @@ jobs:
           distribution: temurin
           java-version: '11'
       - name: Set desktop resolution
-        run: sudo /usr/local/bin/screenresolution set 1920x1080x32
+        run: |
+          brew install screenresolution
+          screenresolution get
+          screenresolution list
+          sudo screenresolution set 1920x1080x32 || true
       - name: Build Khiops GUI targets
         uses: ./.github/actions/build-khiops
         with:
