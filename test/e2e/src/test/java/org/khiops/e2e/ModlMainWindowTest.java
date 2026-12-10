@@ -18,6 +18,7 @@ import com.sun.jna.platform.win32.WinUser.WNDENUMPROC;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.win32.StdCallLibrary;
 import com.sun.jna.win32.W32APIOptions;
+import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.Robot;
 import java.awt.Toolkit;
@@ -110,6 +111,7 @@ class ModlMainWindowTest
                         WindowInfo mainWindow =
                           awaitMainWindow(modl, Long.getLong("khiops.startup.wait.millis", 30000L), logFile);
                         focusWindow(mainWindow);
+                        resizeMainWindow(mainWindow);
                         TimeUnit.MILLISECONDS.sleep(500);
 
                         Robot robot = new Robot();
@@ -869,6 +871,26 @@ class ModlMainWindowTest
                                 User32.INSTANCE.SetForegroundWindow(window.handle);
                                 break;
                 }
+        }
+
+        private static void resizeMainWindow(WindowInfo window)
+        {
+                if (desktopPlatform() != DesktopPlatform.MACOS) {
+                        return;
+                }
+
+                Rectangle bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+                int windowIndex = Integer.parseInt(window.id) + 1;
+                String script = "tell application \"System Events\"\n"
+                                + "set targetProcess to first application process whose unix id is " +
+                                window.processId + "\n"
+                                + "tell targetProcess\n"
+                                + "set targetWindow to window " + windowIndex + "\n"
+                                + "set position of targetWindow to {" + bounds.x + ", " + bounds.y + "}\n"
+                                + "set size of targetWindow to {" + bounds.width + ", " + bounds.height + "}\n"
+                                + "end tell\n"
+                                + "end tell";
+                runCommand(Arrays.asList("osascript", "-e", script));
         }
 
         private static Rectangle getWindowBounds(WindowInfo window)

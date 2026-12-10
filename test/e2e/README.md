@@ -126,9 +126,10 @@ The startup wait can be changed with `-Dkhiops.startup.wait.millis=15000`.
 
 ## GitHub Actions and local checks
 
-The `e2e screenshots` workflow runs only on a GitHub-hosted macOS runner. Maven compiles the Java
-tests, builds Khiops, and runs the GUI scenario. Screenshots and `modl-e2e.log` are uploaded as an
-artifact, including when the test fails.
+The `e2e screenshots` workflow runs only on a GitHub-hosted macOS runner. It sets the desktop
+resolution to 1920x1080, and the test resizes the MODL window to the available screen area before
+running the GUI scenario. Maven compiles the Java tests, builds Khiops, and runs the scenario.
+Screenshots and `modl-e2e.log` are uploaded as an artifact, including when the test fails.
 
 On macOS, install and start Docker Desktop, then install `act` (for example, `brew install act`).
 The GUI job cannot run under `act`'s Docker-based environment; use a logged-in macOS desktop to

@@ -13,10 +13,12 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v7
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '11'
+      - name: Set desktop resolution
+        run: sudo /usr/local/bin/screenresolution set 1920x1080x32
       - name: Build Khiops GUI targets
         uses: ./.github/actions/build-khiops
         with:
