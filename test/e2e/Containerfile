@@ -10,6 +10,7 @@ RUN apt-get update \
         openbox \
         python3 \
         wmctrl \
+        x11-utils \
         xvfb \
         fontconfig \
         fonts-dejavu-core \

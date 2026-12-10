@@ -12,7 +12,8 @@ logged-in, unlocked desktop session is required on Windows, macOS, and Linux.
   - Accessibility: enable the terminal/IDE running Maven and `/usr/bin/osascript`
   - Automation: allow the terminal/IDE to control System Events
   - Screen Recording: enable the terminal/IDE for screenshot capture
-- On Linux, an X11 desktop session and `wmctrl` (`sudo apt install wmctrl` on Debian/Ubuntu);
+- On Linux, an X11 desktop session, `wmctrl`, and `xwininfo` (`sudo apt install wmctrl x11-utils`
+  on Debian/Ubuntu);
   running under a Wayland-only session is not supported
 
 ## macOS
@@ -72,8 +73,9 @@ cd test/e2e
 mvn test
 ```
 
-Linux window detection and activation use `wmctrl`; the test requires an X11 session (or an X11
-compatibility session), not a Wayland-only session.
+Linux window detection and activation use `wmctrl`, and the menu screenshot uses `xwininfo` to crop
+to the popup. The test requires an X11 session (or an X11 compatibility session), not a Wayland-only
+session.
 
 For a build in another location, pass its paths with `-Dkhiops.executable=/path/to/MODL` and
 `-Dkhiops.jar.dir=/path/to/jars`.
@@ -150,3 +152,13 @@ The script builds a local Podman image with the Linux build and GUI-test depende
 is mounted into the container, so CMake build output and test screenshots remain in the checkout;
 Maven's dependency cache is kept in a Podman volume. Subsequent runs reuse the image, build output,
 and Maven cache. The test does not require Docker Desktop or a macOS GUI session.
+
+The native CMake build is incremental. When changing only the Java test or its scenario, skip the
+native build for a quicker rerun:
+
+```sh
+sh test/e2e/run-podman.sh --skip-build
+```
+
+Run without `--skip-build` after changing Khiops C++ code or when the Linux build artifacts are
+missing.

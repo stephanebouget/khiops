@@ -4,6 +4,15 @@ set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd)
 image_name=khiops-e2e-local
+mode=${1:-}
+
+case "$mode" in
+    ""|--skip-build) ;;
+    *)
+        echo "Usage: sh test/e2e/run-podman.sh [--skip-build]" >&2
+        exit 2
+        ;;
+esac
 
 if ! command -v podman >/dev/null 2>&1; then
     echo "Podman is required. Install Podman and initialize its machine first." >&2
@@ -25,4 +34,4 @@ podman run --rm \
     --volume khiops-e2e-maven:/root/.m2 \
     --workdir /workspace \
     "$image_name" \
-    sh /workspace/test/e2e/run-in-podman.sh
+    sh /workspace/test/e2e/run-in-podman.sh "$mode"
