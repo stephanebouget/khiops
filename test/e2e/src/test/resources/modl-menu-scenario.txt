@@ -1,0 +1,7 @@
+# Minimal scenario for iterating on the Data Dictionary menu screenshot.
+mark
+menu Data Dictionary
+wait 500
+shot-menu DataDictionary_menu.png
+key ESCAPE
+wait 200

@@ -63,6 +63,8 @@ class ModlMainWindowTest
 
         // Matches ${variableName} placeholders inside scenario arguments
         private static final Pattern VARIABLE_PATTERN = Pattern.compile("\\$\\{([A-Za-z0-9_]+)}");
+        private static final Pattern XWININFO_GEOMETRY_PATTERN =
+          Pattern.compile("\\b(\\d+)x(\\d+)([+-]\\d+)([+-]\\d+)\\b");
 
         @Test void launchesModlAndCapturesMainScreen() throws Exception
         {
@@ -246,7 +248,7 @@ class ModlMainWindowTest
                                 captureWindowScreenshot(
                                   robot, context.mainWindow, context.outputDirectory.resolve(argument));
                                 break;
-                        // mark: take a reference capture (call it before opening the menu)
+                        // mark: take a reference capture for the macOS menu crop fallback
                         case "mark": {
                                 robot.mouseMove(0, 0);
                                 robot.delay(500);
@@ -254,11 +256,9 @@ class ModlMainWindowTest
                                 context.baseline = robot.createScreenCapture(context.baselineRegion);
                                 break;
                         }
-                        // shot-menu <file.png>: capture the menu bar together with the opened menu popup
+                        // shot-menu <file.png>: capture the opened popup menu without the main interface
                         case "shot-menu":
-                                // With a 'mark' reference, crop on the changed area (popup width, anything wider is
-                                // cut)
-                                if (context.baseline != null) {
+                                if (desktopPlatform() == DesktopPlatform.MACOS && context.baseline != null) {
                                         captureChangedArea(robot, context, context.outputDirectory.resolve(argument));
                                         break;
                                 }
@@ -397,15 +397,52 @@ class ModlMainWindowTest
                 Rectangle menuBounds = null;
                 if (desktopPlatform() == DesktopPlatform.WINDOWS) {
                         menuBounds = findOwnedMenuBounds(processId, mainWindow.handle);
+                } else if (desktopPlatform() == DesktopPlatform.LINUX) {
+                        menuBounds = findLinuxMenuBounds(mainBounds);
                 }
-                Rectangle screenshotBounds = mainBounds;
-                if (menuBounds != null) {
-                        int bottom = menuBounds.y + menuBounds.height;
-                        screenshotBounds =
-                          new Rectangle(menuBounds.x, mainBounds.y, menuBounds.width, bottom - mainBounds.y);
-                }
+                assertThat(menuBounds).as("opened menu popup bounds").isNotNull();
+                int bottom = menuBounds.y + menuBounds.height;
+                int top = desktopPlatform() == DesktopPlatform.LINUX ? menuBounds.y - 21 : mainBounds.y;
+                Rectangle screenshotBounds =
+                  new Rectangle(menuBounds.x, top, menuBounds.width, bottom - top);
                 BufferedImage screenshot = robot.createScreenCapture(screenshotBounds);
+                assertThat(screenshot.getWidth()).as("menu screenshot width").isLessThanOrEqualTo(400);
+                assertThat(screenshot.getHeight()).as("menu screenshot height").isLessThanOrEqualTo(320);
                 saveScreenshot(screenshot, screenshotFile);
+        }
+
+        private static Rectangle findLinuxMenuBounds(Rectangle mainBounds)
+        {
+                String output = runCommand(Arrays.asList("xwininfo", "-root", "-tree"));
+                Rectangle menuBounds = null;
+                for (String line : output.split("\\R")) {
+                        Matcher matcher = XWININFO_GEOMETRY_PATTERN.matcher(line);
+                        if (!matcher.find()) {
+                                continue;
+                        }
+                        Rectangle candidate =
+                          new Rectangle(Integer.parseInt(matcher.group(3)),
+                                        Integer.parseInt(matcher.group(4)),
+                                        Integer.parseInt(matcher.group(1)),
+                                        Integer.parseInt(matcher.group(2)));
+                        if (candidate.width <= 100 || candidate.width > 400 ||
+                            candidate.height <= 100 || candidate.height > 320 ||
+                            Math.abs(candidate.x - mainBounds.x) > 8 ||
+                            candidate.y < mainBounds.y - 5 || candidate.y > mainBounds.y + 80 ||
+                            candidate.x + candidate.width > mainBounds.x + mainBounds.width ||
+                            candidate.y + candidate.height > mainBounds.y + mainBounds.height) {
+                                continue;
+                        }
+                        if (menuBounds == null ||
+                            (long)candidate.width * candidate.height > (long)menuBounds.width * menuBounds.height) {
+                                menuBounds = candidate;
+                        }
+                }
+                if (menuBounds == null) {
+                        throw new IllegalStateException("Could not find X11 menu popup near main window " +
+                                                        mainBounds);
+                }
+                return menuBounds;
         }
 
         // Crops the screenshot on the bounding box of the pixels that differ from the 'mark' reference capture

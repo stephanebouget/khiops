@@ -15,12 +15,12 @@
 #   dialog <title> <file> pick a file in a file chooser dialog
 #   shot <file.png>       capture the main window
 #   mark                  take a reference capture before opening a menu (used by shot-menu)
-#   shot-menu <file.png>  capture the menu bar with the opened menu popup, cropped on what changed since 'mark'
+# shot-menu <file.png>  capture the opened popup menu without the main interface
 #
 # Variables: ${dictionaryFile}, ${databaseFile}
 
-# Mnemonic (underlined letter) of the "Data Dictionary" menu in the menu bar
 # Open the menu by title so the same scenario works with the macOS global menu bar
+# The reference capture is used only for the macOS screenshot crop fallback.
 mark
 menu Data Dictionary
 wait 500
