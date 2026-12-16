@@ -1,0 +1,68 @@
+# MODL Coclustering UI scenario: open Adult data and capture the main view.
+#
+# Variables: ${adultDictionaryFile}, ${adultDatabaseFile}, ${adultCoclusteringFile}
+
+# Open the Adult dictionary.
+click-menu-item Data Dictionary > Open...
+dialog Open ${adultDictionaryFile}
+
+# Set the Adult database file in the main view, as in the MODL scenario.
+focus
+tab 7
+key RIGHT
+key F2
+paste ${adultDatabaseFile}
+key ENTER
+shot DatabaseAdult.png
+
+# Select the two Adult variables used for coclustering.
+select-tab Khiops Coclustering > Parameters
+button Khiops Coclustering > Insert variable
+wait 300
+set-table-cell Khiops Coclustering > 0 > 0 > education
+button Khiops Coclustering > Insert variable
+wait 300
+set-table-cell Khiops Coclustering > 1 > 0 > occupation
+wait 300
+shot Parameters.png
+
+# Capture the coclustering system parameters.
+select-tab Khiops Coclustering > System parameters
+wait 300
+shot KhiopsCoclustering_Parameters_SystemParameters.png
+
+# Capture the results tab.
+select-tab Khiops Coclustering > Results
+wait 300
+shot Results.png
+
+# Capture the Tools menu, then close it without selecting an item.
+mark
+menu Tools
+wait 500
+shot-menu Tools.png
+
+# Open the coclustering simplification view with the Adult report.
+click-menu-item Tools > Simplify coclustering...
+button Coclustering simplification > Select input coclustering...
+dialog "Select input coclustering" ${adultCoclusteringFile}
+wait 500
+shot-dialog Coclustering simplification > Simplification.png
+button Coclustering simplification > Close
+wait-closed Coclustering simplification
+
+# Capture the cluster extraction dialog.
+click-menu-item Tools > Extract clusters...
+shot-dialog Cluster extraction > Extraction.png
+button Cluster extraction > Close
+wait-closed Cluster extraction
+
+# Capture deployment preparation and its deployment parameters tab.
+click-menu-item Tools > Prepare deployment...
+shot-dialog Coclustering deployment preparation > PrepareDeployment.png
+select-tab Coclustering deployment preparation > Deployment parameters
+wait 300
+shot-dialog Coclustering deployment preparation > DeploymentParameters.png
+button Coclustering deployment preparation > Close
+wait-closed Coclustering deployment preparation
+

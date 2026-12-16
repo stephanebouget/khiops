@@ -1,0 +1,214 @@
+# MODL UI scenario: one command per line, the UI state is cumulative from top to bottom.
+#
+# Commands:
+#   tab [n]               press TAB n times (default 1)
+#   key <NAME>            press a single key (ENTER, ESCAPE, RIGHT, F2...)
+#   chord <MOD>+<KEY>     key combination (ALT+D, SHORTCUT+O, CTRL+TAB...)
+#   menu <title>          open a menu bar item by title
+#   menu-item <menu> > <item> select an item from a menu bar menu
+#   click-menu-item <menu> > <item> click a menu item by its label
+#   mnemonic <LETTER>     select a tab with its Alt mnemonic
+#   select-tab <window> > <label>  select a visible tab by its title
+#   next-tab              CTRL+TAB
+#   paste <text>          replace the content of the focused field
+#   combo <text>          set the focused combo box value and validate
+#   focus-combo <window> > <field>  focus a named editable combo box
+#   check-combo <window> > <field> > <value>  verify a combo box value
+#   wait <ms>             sleep
+#   focus                 bring the main window to the foreground
+#   dialog <title> <file> or dialog "<multiword title>" <file> pick a file in a file chooser dialog
+#   shot <file.png>       capture the main window
+#   button <window> > <label>  activate a visible button by its label
+#   right-click-first-row <window>  open the context menu on the first table row
+#   shot-table-popup <window> > <file.png>  capture a dialog and its open table context menu
+#   click-table-popup-item <window> > <item> click an item in the table context menu
+#   set-source-data-file <window> > <path> set the input data table file
+#   set-table-cell <window> > <row> > <column> > <value> set a visible table cell
+#   set-table-cell-in <window> > <container> > <row> > <column> > <value>
+#                         set a table cell inside a named container
+#   shot-dialog <window> > <file.png>  capture a window by its title
+#   wait-closed <window>  wait for a window to close
+#   shot-popup <window> > <menu> > <file.png>  capture an opened menu
+#   mark                  take a reference capture before opening a menu (used by shot-menu)
+# shot-menu <file.png>  capture the opened popup menu without the main interface
+#
+# Variables: ${dictionaryFile}, ${databaseFile}, ${irisModelDictionaryFile},
+#            ${adultDictionaryFile}, ${adultDatabaseFile}, ${adultOutputFile}
+
+# Open the menu by title so the same scenario works with the macOS global menu bar.
+# The reference capture is used only for the macOS screenshot crop fallback.
+mark
+menu Data Dictionary
+wait 500
+shot-menu DataDictionary_menu.png
+shot-menu Khiops_DataDictionary_menu.png
+key ESCAPE
+wait 200
+
+# Open the Iris dictionary
+menu-item Data Dictionary > Open...
+dialog Open ${dictionaryFile}
+
+# Train database: set the database file, then capture the test database settings.
+focus
+tab 7
+key RIGHT
+key F2
+paste ${databaseFile}
+key ENTER
+shot Khiops_TrainDatabase.png
+button Khiops > Inspect test database settings...
+shot-dialog Test database > TestDatabase.png
+button Test database > Close
+wait-closed Test database
+
+# Leave the "Database files" table (Tab only cycles inside it)
+select-tab Khiops > Sampling
+wait 300
+shot Khiops_TrainDatabase_Sampling.png
+
+select-tab Khiops > Selection
+wait 300
+shot Khiops_TrainDatabase_Selection.png
+
+# Parameters: set the target variable and the main target value
+select-tab Khiops > Parameters
+wait 300
+focus-combo Khiops > TargetAttributeName
+wait 300
+combo Class
+tab
+wait 500
+focus-combo Khiops > MainTargetModality
+wait 300
+combo Iris-setosa
+tab
+check-combo Khiops > TargetAttributeName > Class
+check-combo Khiops > MainTargetModality > Iris-setosa
+shot Khiops_Parameters.png
+
+select-tab Khiops > Advanced predictor parameters
+shot Khiops_Parameters_Advanced.png
+
+# Capture the advanced parameter dialogs and the variable-pairs menu.
+button Khiops > Variable construction parameters
+shot-dialog Variable construction parameters > VariableConstructionParameters.png
+button Variable construction parameters > Close
+wait-closed Variable construction parameters
+
+button Khiops > Text feature parameters
+shot-dialog Text feature parameters > TextFeatureParameters.png
+button Text feature parameters > Close
+wait-closed Text feature parameters
+
+button Khiops > Variable pairs parameters
+shot-dialog Variable pairs parameters > VariablePairsParameters.png
+shot-popup Variable pairs parameters > Variable pairs file > VariablePairsParameters_menu.png
+key ESCAPE
+button Variable pairs parameters > Close
+wait-closed Variable pairs parameters
+
+# Capture the remaining parameter tabs and the unsupervised settings dialog.
+select-tab Khiops > Recoders
+shot Khiops_Parameters_Recoders.png
+
+select-tab Khiops > Preprocessing
+shot Khiops_Parameters_Preprocessing.png
+
+button Khiops > Advanced unsupervised parameters
+shot-dialog Unsupervised parameters > UnsupervisedParameters.png
+button Unsupervised parameters > Close
+wait-closed Unsupervised parameters
+
+select-tab Khiops > System parameters
+shot Khiops_Parameters_SystemParameters.png
+
+select-tab Khiops > Results
+shot Khiops_Results.png
+
+# Inspect the current dictionary through its table context menu, then open the builder.
+click-menu-item Data dictionary > Manage dictionaries...
+right-click-first-row Data dictionary
+shot-table-popup Data dictionary > DataDictionary.png
+click-table-popup-item Data dictionary > Inspect current dictionary
+shot-dialog Dictionary > Dictionary.png
+button Dictionary > Close
+wait-closed Dictionary
+button Data dictionary > Build dictionary from data table...
+shot-dialog Dictionary builder > DictionaryBuilder.png
+button Dictionary builder > Close
+wait-closed Dictionary builder
+button Data dictionary > Close
+wait-closed Data dictionary
+
+# Capture the Tools menu and its sorter and key extractor dialogs.
+# The two dialog screenshots are replaced after loading Adult data below.
+mark
+menu Tools
+wait 500
+shot-menu Khiops_Tools_menu.png
+click-menu-item Tools > Sort data table by key...
+shot-dialog Data table sorter > DataTableSorter.png
+button Data table sorter > Close
+wait-closed Data table sorter
+menu Tools
+wait 500
+click-menu-item Tools > Extract keys from data table...
+shot-dialog Data table key extractor > DataTableKeyExtractor.png
+button Data table key extractor > Close
+wait-closed Data table key extractor
+
+# Load Adult data and configure the sorter to use its Label variable.
+click-menu-item Data Dictionary > Open...
+dialog Open ${adultDictionaryFile}
+menu Tools
+wait 500
+click-menu-item Tools > Sort data table by key...
+button Data table sorter > Insert variable
+wait 500
+set-table-cell Data table sorter > 0 > 0 > Label
+set-source-data-file Data table sorter > ${adultDatabaseFile}
+shot-dialog Data table sorter > DataTableSorter.png
+button Data table sorter > Close
+wait-closed Data table sorter
+
+# Capture the extractor again with the Adult dictionary loaded.
+menu Tools
+wait 500
+click-menu-item Tools > Extract keys from data table...
+shot-dialog Data table key extractor > DataTableKeyExtractor.png
+button Data table key extractor > Close
+wait-closed Data table key extractor
+
+# Load the Iris model dictionary before capturing the model evaluation tools.
+click-menu-item Data Dictionary > Open...
+dialog Open ${irisModelDictionaryFile}
+menu Tools
+wait 500
+click-menu-item Tools > Evaluate model...
+shot-dialog Evaluate model > EvaluateModel.png
+button Evaluate model > Close
+wait-closed Evaluate model
+menu Tools
+wait 500
+click-menu-item Tools > Interpret model...
+shot-dialog Interpret model > InterpretModel.png
+button Interpret model > Close
+wait-closed Interpret model
+menu Tools
+wait 500
+click-menu-item Tools > Reinforce model...
+shot-dialog Reinforce model > ReinforceModel.png
+button Reinforce model > Close
+wait-closed Reinforce model
+
+# Configure deployment with the Adult input and output paths; do not run it.
+button Khiops > Deploy model...
+set-table-cell-in Deploy model > SourceDatabase > 0 > 2 > ${adultDatabaseFile}
+set-table-cell-in Deploy model > TargetDatabase > 0 > 2 > ${adultOutputFile}
+shot-dialog Deploy model > DeployModel.png
+button Deploy model > Close
+wait-closed Deploy model
+
+# Capture the main window's Help menu.
+shot-popup Khiops > Help > Khiops_Help_menu.png
