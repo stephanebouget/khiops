@@ -29,19 +29,15 @@
 #   shot-dialog <window> > <file.png>  capture a window by its title
 #   wait-closed <window>  wait for a window to close
 #   shot-popup <window> > <menu> > <file.png>  capture an opened menu
-#   mark                  take a reference capture before opening a menu (used by shot-menu)
-# shot-menu <file.png>  capture the opened popup menu without the main interface
+#   shot-menu <menu> > <file.png> capture an opened menu by its title
 #
 # Variables: ${dictionaryFile}, ${databaseFile}, ${irisModelDictionaryFile},
 #            ${adultDictionaryFile}, ${adultDatabaseFile}, ${adultOutputFile}
 
 # Open the menu by title so the same scenario works with the macOS global menu bar.
-# The reference capture is used only for the macOS screenshot crop fallback.
-mark
 menu Data Dictionary
-wait 500
-shot-menu DataDictionary_menu.png
-shot-menu Khiops_DataDictionary_menu.png
+shot-menu Data Dictionary > DataDictionary_menu.png
+shot-menu Data Dictionary > Khiops_DataDictionary_menu.png
 key ESCAPE
 wait 200
 
@@ -143,10 +139,8 @@ wait-closed Data dictionary
 
 # Capture the Tools menu and its sorter and key extractor dialogs.
 # The two dialog screenshots are replaced after loading Adult data below.
-mark
 menu Tools
-wait 500
-shot-menu Khiops_Tools_menu.png
+shot-menu Tools > Khiops_Tools_menu.png
 click-menu-item Tools > Sort data table by key...
 shot-dialog Data table sorter > DataTableSorter.png
 button Data table sorter > Close

@@ -97,7 +97,8 @@ class ModlTest
                                     line.startsWith("set-source-data-file ") ||
                                     line.startsWith("set-table-cell ") ||
                                     line.startsWith("set-table-cell-in ") ||
-                                    line.startsWith("shot-table-popup "));
+                                    line.startsWith("shot-table-popup ") ||
+                                    line.startsWith("shot-menu "));
                 try (SwingScenarioConnection connection = needsSwingAgent ? new SwingScenarioConnection() : null) {
                         if (connection != null)
                                 connection.configure(environment);

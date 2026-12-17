@@ -7,9 +7,7 @@ package org.khiops.e2e;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.khiops.e2e.DesktopWindows.awaitWindowTitle;
 import static org.khiops.e2e.DesktopWindows.awaitWindowTitleClosed;
-import static org.khiops.e2e.DesktopWindows.desktopPlatform;
 import static org.khiops.e2e.DesktopWindows.focusWindow;
-import static org.khiops.e2e.DesktopWindows.getScreenBounds;
 import static org.khiops.e2e.DesktopWindows.shortcutModifier;
 import static org.khiops.e2e.ScenarioInput.pasteFocusedValue;
 import static org.khiops.e2e.ScenarioInput.setFocusedComboValue;
@@ -24,13 +22,12 @@ import static org.khiops.e2e.ScenarioInput.selectMenuItem;
 import static org.khiops.e2e.ScenarioInput.clickMenuItem;
 import static org.khiops.e2e.ScenarioScreenshots.captureScenarioBounds;
 import static org.khiops.e2e.ScenarioScreenshots.captureWindowScreenshot;
-import static org.khiops.e2e.ScenarioScreenshots.captureDataDictionaryMenu;
-import static org.khiops.e2e.ScenarioScreenshots.captureChangedArea;
+import static org.khiops.e2e.ScenarioScreenshots.awaitMenuBounds;
+import static org.khiops.e2e.ScenarioScreenshots.captureMenuBounds;
 
 import java.awt.Rectangle;
 import java.awt.Robot;
 import java.awt.event.KeyEvent;
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -47,7 +44,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.khiops.e2e.DesktopWindows.DesktopPlatform;
 import org.khiops.e2e.DesktopWindows.WindowInfo;
 
 final class ScenarioRunner
@@ -274,25 +270,12 @@ final class ScenarioRunner
                                 captureScenarioBounds(robot, bounds, context.outputDirectory.resolve(args[2]));
                                 break;
                         }
-                        // mark: take a reference capture for the macOS menu crop fallback
-                        case "mark": {
-                                robot.mouseMove(0, 0);
-                                robot.delay(500);
-                                context.baselineRegion = getScreenBounds();
-                                context.baseline = robot.createScreenCapture(context.baselineRegion);
+                        case "shot-menu": {
+                                String[] args = splitScenarioArguments(argument, 2);
+                                Rectangle bounds = awaitMenuBounds(context, args[0]);
+                                captureMenuBounds(robot, bounds, context.outputDirectory.resolve(args[1]));
                                 break;
                         }
-                        // shot-menu <file.png>: capture the opened popup menu without the main interface
-                        case "shot-menu":
-                                if (desktopPlatform() == DesktopPlatform.MACOS && context.baseline != null) {
-                                        captureChangedArea(robot, context, context.outputDirectory.resolve(argument));
-                                        break;
-                                }
-                                captureDataDictionaryMenu(robot,
-                                                          context.processId,
-                                                          context.mainWindow,
-                                                          context.outputDirectory.resolve(argument));
-                                break;
                         default:
                                 throw new IllegalArgumentException("unknown command '" + command + "'");
                 }
@@ -342,10 +325,6 @@ final class ScenarioRunner
                 final Path logFile;
                 final SwingScenarioConnection connection;
                 final Map<String, String> variables = new HashMap<>();
-
-                // Reference screen capture taken by the 'mark' command, used to crop on what changed afterwards
-                BufferedImage baseline;
-                Rectangle baselineRegion;
 
                 ScenarioContext(Robot robot,
                                         long processId,

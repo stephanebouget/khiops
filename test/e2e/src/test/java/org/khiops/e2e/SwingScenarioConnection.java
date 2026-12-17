@@ -79,7 +79,11 @@ final class SwingScenarioConnection implements AutoCloseable
 
         Rectangle bounds(String command, String title, String label) throws IOException
         {
-                String response = request(command, title, label);
+                return parseBounds(request(command, title, label));
+        }
+
+        static Rectangle parseBounds(String response) throws IOException
+        {
                 String[] parts = response.split(",");
                 if (parts.length != 4)
                         throw new IOException("Invalid scenario agent bounds: " + response);

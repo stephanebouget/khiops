@@ -44,3 +44,37 @@ jobs:
             test/e2e/target/modl-coclustering-e2e.log
           if-no-files-found: warn
           retention-days: 14
+  e2e-macos-screenshots:
+    name: Run macOS GUI e2e and capture screenshots
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Build Khiops GUI targets
+        uses: ./.github/actions/build-khiops
+        with:
+          preset-name: macos-clang-release
+          override-flags: -DBUILD_JARS=ON -DTESTING=OFF -DMPI=OFF
+          targets: MODL MODL_Coclustering norm_jar khiops_jar
+      - name: Run e2e tests
+        working-directory: test/e2e
+        run: mvn --batch-mode test
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: khiops-e2e-screenshots-macos-${{ github.run_number }}
+          path: |
+            test/e2e/target/screenshots/images-khiops-guides/khiops/
+            test/e2e/target/screenshots/images-khiops-guides/coclustering/
+            test/e2e/target/modl-e2e.log
+            test/e2e/target/modl-coclustering-e2e.log
+          if-no-files-found: warn
+          retention-days: 14

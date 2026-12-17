@@ -7,10 +7,12 @@ package org.khiops.e2e;
 import static org.khiops.e2e.DesktopWindows.awaitWindowTitle;
 import static org.khiops.e2e.DesktopWindows.awaitWindowTitleClosed;
 import static org.khiops.e2e.DesktopWindows.desktopPlatform;
+import static org.khiops.e2e.DesktopWindows.getWindowBounds;
 import static org.khiops.e2e.DesktopWindows.runCommand;
 import static org.khiops.e2e.DesktopWindows.shortcutModifier;
 
 import java.awt.Robot;
+import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
@@ -119,6 +121,10 @@ final class ScenarioInput
         static void openMenu(ScenarioContext context, String menuTitle)
         {
                 if (desktopPlatform() == DesktopPlatform.MACOS) {
+                        Rectangle bounds = getWindowBounds(context.mainWindow);
+                        if (bounds == null)
+                                throw new IllegalStateException("Cannot locate the main window");
+                        context.robot.mouseMove(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
                         String escapedTitle = menuTitle.replace("\\", "\\\\").replace("\"", "\\\"");
                         String script = "tell application \"System Events\"\n"
                                         + "set targetProcess to first application process whose unix id is " +

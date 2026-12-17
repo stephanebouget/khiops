@@ -88,6 +88,19 @@ public final class SwingScenarioAgent
                 Window window = windows.get(0);
                 if (command.equals("window"))
                         return bounds(window.getBounds());
+                if (command.equals("menu-bounds")) {
+                        if (!(window instanceof JFrame))
+                                throw new IllegalStateException("Window '" + title + "' has no menu bar");
+                        JMenu menu = findMenu(((JFrame)window).getJMenuBar(), label);
+                        if (menu == null)
+                                throw new IllegalStateException("Menu not found: " + label);
+                        JPopupMenu popup = menu.getPopupMenu();
+                        if (!menu.isShowing() || !popup.isShowing())
+                                return "WAIT";
+                        Rectangle rectangle = new Rectangle(menu.getLocationOnScreen(), menu.getSize());
+                        rectangle.add(new Rectangle(popup.getLocationOnScreen(), popup.getSize()));
+                        return bounds(rectangle);
+                }
                 if (command.equals("menu-item")) {
                         String[] menuPath = label.split("\\s+>\\s+", 2);
                         if (menuPath.length != 2)

@@ -37,10 +37,8 @@ wait 300
 shot Results.png
 
 # Capture the Tools menu, then close it without selecting an item.
-mark
 menu Tools
-wait 500
-shot-menu Tools.png
+shot-menu Tools > Tools.png
 
 # Open the coclustering simplification view with the Adult report.
 click-menu-item Tools > Simplify coclustering...
